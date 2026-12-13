@@ -1,0 +1,39 @@
+name: Build Kernel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache curl flex git libssl-dev \
+            libelf-dev pahole python3 zip zstd clang lld llvm \
+            aarch64-linux-gnu-gcc arm-linux-gnueabi-gcc
+
+      - name: Run build.sh
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Create draft release and upload files
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}-${{ github.sha }}
+          name: Kernel Build #${{ github.run_number }}
+          draft: true
+          files: |
+            boot.img
+            dtbo.img
+            OSS-*.zip
