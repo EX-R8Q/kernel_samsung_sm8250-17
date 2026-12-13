@@ -24,7 +24,7 @@ jobs:
 
       - name: Run build.sh
         run: |
-          chmod +x build.sh
+          chmod +x build_r8q.sh
           ./build.sh
 
       - name: Create draft release and upload files
