@@ -19,10 +19,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             bc bison build-essential ccache curl flex git libssl-dev \
-            libelf-dev pahole python3 zip zstd clang lld llvm \
-            aarch64-linux-gnu-gcc arm-linux-gnueabi-gcc
+            libelf-dev pahole python3 zip zstd \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
-      - name: Run build_r8q.sh
+      - name: Run build.sh
         run: |
           chmod +x build.sh
           ./build.sh
