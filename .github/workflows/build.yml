@@ -22,7 +22,7 @@ jobs:
             libelf-dev pahole python3 zip zstd clang lld llvm \
             aarch64-linux-gnu-gcc arm-linux-gnueabi-gcc
 
-      - name: Run build.sh
+      - name: Run build_r8q.sh
         run: |
           chmod +x build.sh
           ./build.sh
