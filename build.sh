@@ -12,25 +12,15 @@ abort() {
     exit 1
 }
 
-# tg
-tg() {
-    :
-}
-
-tgs() {
-    :
-}
-
 # config
 KDIR=$(pwd)
 OUT_DIR="${KDIR}/out"
 export ARCH=arm64
 DEFCONFIG="${DEFCONFIG:-arch/arm64/configs/vendor/kona-perf_defconfig}"
-CFG_FRAGMENTS=("${KDIR}/arch/arm64/configs/vendor/samsung/kona-sec-common.config" "${KDIR}/arch/arm64/configs/vendor/samsung/r8q.config" "${KDIR}/arch/arm64/configs/bakasu.config")
+CFG_FRAGMENTS=("${KDIR}/arch/arm64/configs/vendor/samsung/kona-sec-common.config" "${KDIR}/arch/arm64/configs/vendor/samsung/r8q.config" "${KDIR}/arch/arm64/configs/ksu.config")
 LTO="${LTO:-1}"
 DEVICE="Galaxy S20 FE (Snapdragon)"
 CODENAME="R8Q"
-REPO_URL="${REPO_URL:-https://github.com/EX-R8Q/kernel_samsung_sm8250-17}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-dp00xd}"
 export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-OSS}"
 PROCS=$(nproc --all)
@@ -96,14 +86,6 @@ build_config() {
 build_kernel() {
 	step "Beginning kernel compilation..."
 	local ch; ch=$(git rev-parse --short HEAD 2>/dev/null)
-	tg "
-*K E R N E L  B U I L D*
-*Compiler*: \`${KBUILD_COMPILER_STRING}\`
-*Linux Version*: \`$(make kernelversion 2>/dev/null)\`
-*Device*: \`${DEVICE}\` (\`${CODENAME}\`)
-*LTO*: \`${LTO}\`
-*Last Commit*: [${ch}](${REPO_URL}/commit/${ch}) \`$(git log --format='%s' -1)\`
-"
 	local t0 dt rc
 	t0=$(date +%s)
 	make "${BUILD_VAR[@]}" KCFLAGS="-fdiagnostics-color=always" 2>&1 | tee "${KDIR}/log.txt"
@@ -112,7 +94,6 @@ build_kernel() {
 	if [[ ${rc} -ne 0 || ! -f "${OUT_DIR}/arch/arm64/boot/Image" ]]; then
 		abort "Build Failed!" "${KDIR}/log.txt"
 	fi
-	tg "*Build Duration*: \`$((dt / 60))m $((dt % 60))s\`"
 	echo -e "\n\e[1;32m[✓] Kernel built in $((dt / 60))m $((dt % 60))s\e[0m"
 }
 
@@ -175,8 +156,6 @@ build_boot() {
 		--output "${KDIR}/boot.img" || abort "mkbootimg failed!"
 
 	echo -e "\e[1;32m[✓] boot.img -> ${KDIR}/boot.img\e[0m"
-	tgs "${KDIR}/boot.img" "*boot.img* ${CODENAME} | ${KBUILD_COMPILER_STRING}"
-	[ -f "${KDIR}/dtbo.img" ] && tgs "${KDIR}/dtbo.img" "*dtbo.img* ${CODENAME}"
 }
 
 # anykernel3 zip
@@ -197,13 +176,12 @@ build_anykernel() {
 	cp -f "${dtbf}" "${ANYKERNEL_DIR}/dtb" || abort "Failed to copy dtb!"
 	cp -f "${dtbof}" "${ANYKERNEL_DIR}/dtbo.img" || abort "Failed to copy dtbo.img!"
 
-	local zip_name="OSS-${CODENAME}-$(date +%m%d%Y-%H%M).zip"
+	local zip_name="ZAXX-${CODENAME}-$(date +%m%d%Y-%H%M).zip"
 	( cd "${ANYKERNEL_DIR}" || exit 1
 		rm -rf .git
 		zip -r9 "${KDIR}/${zip_name}" ./* -x "*.git*" -x "README.md"
 	) || abort "Failed to create AnyKernel3 zip!"
   echo -e "\e[1;32m[✓] AnyKernel3 zip -> ${KDIR}/${zip_name}\e[0m"
-	tgs "${KDIR}/${zip_name}" "*AnyKernel3* ${CODENAME} | ${KBUILD_COMPILER_STRING}"
 }
 
 # main

@@ -1,4 +1,4 @@
-name: Build Kernel
+name: Build ZAXX
 
 on:
   workflow_dispatch:
@@ -24,14 +24,14 @@ jobs:
 
       - name: Run build.sh
         run: |
-          chmod +x build_r8q.sh
-          ./build_r8q.sh
+          chmod +x build.sh
+          ./build.sh
 
       - name: Create draft release and upload files
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}-${{ github.sha }}
-          name: Kernel Build #${{ github.run_number }}
+          name: ZAXX Build #${{ github.run_number }}
           draft: true
           files: |
             boot.img
