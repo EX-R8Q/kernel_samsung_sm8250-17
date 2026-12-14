@@ -68,6 +68,14 @@ setup_clang() {
 		LLVM=1 LLVM_IAS=1)
 }
 
+# KernelSU
+setup_ksu() {
+    step "Setting up KernelSU..."
+    curl -LSs "https://raw.githubusercontent.com/RexxSU/KernelSU/refs/heads/rebase/kernel/setup.sh" | bash \
+        || abort "KernelSU setup failed!"
+    echo -e "\e[1;32m[✓] KernelSU setup completed\e[0m"
+}
+
 # deconfig
 build_config() {
 	step "Generating config..."
@@ -176,7 +184,7 @@ build_anykernel() {
 	cp -f "${dtbf}" "${ANYKERNEL_DIR}/dtb" || abort "Failed to copy dtb!"
 	cp -f "${dtbof}" "${ANYKERNEL_DIR}/dtbo.img" || abort "Failed to copy dtbo.img!"
 
-	local zip_name="ZAXX-${CODENAME}-$(date +%m%d%Y-%H%M).zip"
+	local zip_name="ZAXX-KSU-${CODENAME}-$(date +%m%d%Y-%H%M).zip"
 	( cd "${ANYKERNEL_DIR}" || exit 1
 		rm -rf .git
 		zip -r9 "${KDIR}/${zip_name}" ./* -x "*.git*" -x "README.md"
@@ -186,6 +194,7 @@ build_anykernel() {
 
 # main
 setup_clang
+setup_ksu
 STAGES=("$@")
 [[ ${#STAGES[@]} -eq 0 ]] && STAGES=(config kernel dtb dtbo boot anykernel)
 
