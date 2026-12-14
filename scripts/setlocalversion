@@ -197,6 +197,8 @@ if test ! "$srctree" -ef .; then
 	res="$res$(collect_files "$srctree"/localversion*)"
 fi
 
-# SCM versioning and CONFIG_LOCALVERSION disabled
+# CONFIG_LOCALVERSION and LOCALVERSION
+res="${res}${CONFIG_LOCALVERSION}${LOCALVERSION}"
 
+# SCM versioning disabled
 echo "$res"
