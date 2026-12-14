@@ -1,5 +1,25 @@
 #!/usr/bin/env bash
 set -o pipefail
+# Helpers
+step() {
+    echo -e "\n\e[1;36m[+] $1\e[0m"
+}
+abort() {
+    echo -e "\n\e[1;31m[✗] $1\e[0m" >&2
+    if [[ -n "${2:-}" && -f "$2" ]]; then
+        tail -n 80 "$2" >&2
+    fi
+    exit 1
+}
+
+# tg
+tg() {
+    :
+}
+
+tgs() {
+    :
+}
 
 # config
 KDIR=$(pwd)
@@ -11,8 +31,8 @@ LTO="${LTO:-1}"
 DEVICE="Galaxy S20 FE (Snapdragon)"
 CODENAME="r8q"
 REPO_URL="${REPO_URL:-https://github.com/EX-R8Q/kernel_samsung_sm8250-17}"
-export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:dp00xd}"
-export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:OSS}"
+export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-dp00xd}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-OSS}"
 PROCS=$(nproc --all)
 DTB_DIR="${OUT_DIR}/arch/arm64/boot/dts/vendor/qcom"
 DTBO_DIR="${OUT_DIR}/arch/arm64/boot/dts/samsung/r8q"
@@ -106,14 +126,20 @@ build_dtb() {
 
 # dtbo.img
 build_dtbo() {
-	step "Building dtbo.img..."
-	[ -x "${MKDTIMG}" ] || abort "mkdtimg not found/executable: ${MKDTIMG}"
-	local files
-	mapfile -t files < <(find "${DTBO_DIR}" -name "${DTBO_PATTERN}" | sort)
-	[[ ${#files[@]} -gt 0 ]] || abort "No ${DTBO_PATTERN} in ${DTBO_DIR}!"
-	"${MKDTIMG}" create "${OUT_DIR}/dtbo.img" --page_size="${BOOT_PAGESZ}" "${files[@]}" || abort "mkdtimg failed!"
-	mv "${OUT_DIR}/dtbo.img" "${KDIR}/dtbo.img"
-	echo -e "\e[1;32m[✓] dtbo.img (${#files[@]} dtbo)\e[0m"
+    step "Building dtbo.img..."
+    [[ -x "${MKDTIMG}" ]] || abort "mkdtimg not executable: ${MKDTIMG}"
+    local files=()
+    mapfile -t files < <(
+        find "${DTBO_DIR}" -name "${DTBO_PATTERN}" | sort
+    )
+    [[ ${#files[@]} -gt 0 ]] || abort "No DTBO files found!"
+    "${MKDTIMG}" create "${OUT_DIR}/dtbo.img" \
+        --page_size="${BOOT_PAGESZ}" \
+        "${files[@]}" || abort "mkdtimg failed!"
+    [[ -s "${OUT_DIR}/dtbo.img" ]] || abort "DTBO image missing or empty!"
+    mv "${OUT_DIR}/dtbo.img" "${KDIR}/dtbo.img" \
+        || abort "Failed to move dtbo.img!"
+    echo -e "\e[1;32m[✓] dtbo.img (${#files[@]} dtbo)\e[0m"
 }
 
 # boot.img
@@ -190,5 +216,4 @@ for s in "${STAGES[@]}"; do
 	anykernel) build_anykernel ;;
 	*) echo "Unknown stage: $s (config|kernel|dtb|dtbo|boot|anykernel)"; exit 1 ;;
 	esac
-done
 done
