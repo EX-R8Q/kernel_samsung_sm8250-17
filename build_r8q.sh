@@ -29,7 +29,7 @@ DEFCONFIG="${DEFCONFIG:-arch/arm64/configs/vendor/kona-perf_defconfig}"
 CFG_FRAGMENTS=("${KDIR}/arch/arm64/configs/vendor/samsung/kona-sec-common.config" "${KDIR}/arch/arm64/configs/vendor/samsung/r8q.config" "${KDIR}/arch/arm64/configs/bakasu.config")
 LTO="${LTO:-1}"
 DEVICE="Galaxy S20 FE (Snapdragon)"
-CODENAME="r8q"
+CODENAME="R8Q"
 REPO_URL="${REPO_URL:-https://github.com/EX-R8Q/kernel_samsung_sm8250-17}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-dp00xd}"
 export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-OSS}"
@@ -197,7 +197,7 @@ build_anykernel() {
 	cp -f "${dtbf}" "${ANYKERNEL_DIR}/dtb" || abort "Failed to copy dtb!"
 	cp -f "${dtbof}" "${ANYKERNEL_DIR}/dtbo.img" || abort "Failed to copy dtbo.img!"
 
-	local zip_name="OSS-Kernel-${CODENAME}-$(date +%m%d%Y-%H%M).zip"
+	local zip_name="OSS-${CODENAME}-$(date +%m%d%Y-%H%M).zip"
 	( cd "${ANYKERNEL_DIR}" || exit 1
 		rm -rf .git
 		zip -r9 "${KDIR}/${zip_name}" ./* -x "*.git*" -x "README.md"
