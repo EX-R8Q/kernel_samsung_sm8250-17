@@ -191,14 +191,14 @@ else
 	exit 1
 fi
 
-# localversion* files in the build and source directory
-res="$(collect_files localversion*)"
-if test ! "$srctree" -ef .; then
-	res="$res$(collect_files "$srctree"/localversion*)"
-fi
-
 # CONFIG_LOCALVERSION and LOCALVERSION
-res="${res}${CONFIG_LOCALVERSION}${LOCALVERSION}"
+res="${CONFIG_LOCALVERSION}${LOCALVERSION}"
+
+# localversion* files in the build and source directory
+res="$(collect_files localversion*)${res}"
+if test ! "$srctree" -ef .; then
+	res="$(collect_files "$srctree"/localversion*)${res}"
+fi
 
 # SCM versioning disabled
 echo "$res"
