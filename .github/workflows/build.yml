@@ -36,4 +36,4 @@ jobs:
           files: |
             boot.img
             dtbo.img
-            OSS-*.zip
+            ZAXX-*.zip
