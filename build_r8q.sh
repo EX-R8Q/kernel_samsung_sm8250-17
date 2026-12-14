@@ -39,6 +39,11 @@ DTBO_DIR="${OUT_DIR}/arch/arm64/boot/dts/samsung/r8q"
 DTB_LIST=(kona.dtb kona-v2.dtb kona-v2.1.dtb)
 DTBO_PATTERN="kona-sec-r8q-*.dtbo"
 MKDTIMG="${KDIR}/tools/mkdtimg"
+if [[ -f "${MKDTIMG}" ]]; then
+    chmod +x "${MKDTIMG}" || abort "Failed to make mkdtimg executable!"
+else
+    abort "mkdtimg not found: ${MKDTIMG}"
+fi
 MKBOOTIMG="${KDIR}/mkbootimg/mkbootimg.py"
 RAMDISK="${KDIR}/boot/ramdisk"
 BOOT_CMDLINE="console=null androidboot.hardware=qcom androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 printk.devkmsg=on firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7"
